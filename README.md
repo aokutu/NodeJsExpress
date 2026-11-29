@@ -14,6 +14,8 @@ A Node.js and Express web application backed by SQLite (`better-sqlite3`), curre
 - **Registration Flow (`POST /api/register`)**:
   1. `Checkuser` (`middlewares/Authenticate.js`) validates `username` and `email` in `req.body` and queries `users` (`WHERE username = ? OR email = ?`), returning `400` if missing or `409` JSON if already taken before calling `next()` (or redirecting to `/loggin` when configured for form redirects).
   2. `NewUser` (`controllers/pageController.js`) hashes `req.body.password` with `await bcrypt.hash(password, 10)`, inserts `username`, `email`, and the hashed password into `users`, and redirects to `/loggin`.
+
+ - **SRate Limiter**: Used  express-rate-limit  to  create a  middleware rate limitor that controls the number  of requests  to  prevent  overwhelming the   server 
 - **Session Management & Auth Flow**:
   - **Session Middleware (`server.js`)**: Configures session handling (`express-session` with `SESSION_SECRET` from `.env`, cookie options such as `httpOnly` / `sameSite` / `maxAge`, and session storage via memory or SQLite store).
   - **Login & Session Creation (`POST /api/login`)**: Handled by `AuthenticateLoggin` (`controllers/pageController.js`), looking up the user by `email`, verifying the password with `await bcrypt.compare(password, user.password)`, using early-exit `return` statements on every branch to prevent zombie code or double-header errors, setting `req.session.user = user.username` on match, and redirecting to `/` (or `/loggin` on failure).
