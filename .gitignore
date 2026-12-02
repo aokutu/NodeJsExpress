@@ -20,3 +20,6 @@ app.db-shm
 
 
 
+mydb/
+results.csv
+results.sarif
